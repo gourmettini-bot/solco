@@ -1,5 +1,5 @@
 /* Solco – service worker: l'app funziona anche offline e si aggiorna da sola */
-const CACHE = 'solco-v6';
+const CACHE = 'solco-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo.png'];
 
 self.addEventListener('install', e => {

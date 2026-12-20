@@ -526,6 +526,51 @@ svg.leaf{width:1.1em;height:1.2em;vertical-align:-.25em;display:inline-block;fil
 .syncopts{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .syncopts label{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;cursor:pointer}
 .syncopts input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#2ee6c5}
+/* ---------- pianta della stanza ---------- */
+#plan{padding:18px}
+.plan-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.plan-add{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.plan-add>span{color:var(--mut);font-size:13px;font-weight:600;min-width:62px}
+.plan-add .chip{padding:6px 11px;font-size:13px}
+.plan-main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;margin-top:14px;align-items:start}
+.planbox{border-radius:18px;background:#0b0911;padding:6px;border:1px solid var(--line)}
+#plansvg{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;user-select:none;-webkit-user-select:none}
+#plansvg .floor{fill:#2b2434;transition:fill .6s}
+#plansvg.night .floor{fill:#09070d}
+#plansvg .wall{fill:none;stroke:#d9cfe9;stroke-width:8;opacity:.75}
+#plansvg .glow{mix-blend-mode:screen;pointer-events:none}
+#plansvg .fu{fill:#4b4060;stroke:#ffffff26;stroke-width:1.5}
+#plansvg.night .fu{fill:#1b1622}
+#plansvg .fu-tappeto{fill:#ffffff0a;stroke:#ffffff35;stroke-dasharray:8 6}
+#plansvg .fu2{fill:#ffffff16}#plansvg .fu2l{stroke:#ffffff25;stroke-width:2}#plansvg .vin{fill:#111;stroke:#333}
+#plansvg .pl-t{font:600 13px var(--sans);fill:#d8d0e6;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0b0911;stroke-width:3px}
+#plansvg .pl-dim{font:600 15px var(--sans);fill:#a9a2b9;text-anchor:middle}
+#plansvg .pi{cursor:grab}
+#plansvg .pi:active{cursor:grabbing}
+#plansvg .hit{fill:transparent}
+#plansvg .pi.sel .hit{stroke:#ffb347;stroke-width:2.5;stroke-dasharray:7 5}
+#plansvg .pi.sel .fu{stroke:#ffb347;stroke-width:3}
+#plansvg .lamp circle:not(.hit),#plansvg .lamp rect{filter:drop-shadow(0 0 6px #ffffff55)}
+#plansvg .lamp.off circle:not(.hit),#plansvg .lamp.off rect{filter:none}
+.planinsp{padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.planinsp b{font:600 17px var(--serif)}
+.planinsp .fld{margin-top:10px}
+.planinsp .fld input{padding:9px 12px}
+.insp-empty{color:var(--mut);font-size:14px;line-height:1.6}
+.insp-n{margin-top:10px;font-size:12.5px;color:var(--dim)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#ffb347}
+.scene-box{margin-top:14px;padding:12px;border-radius:14px;background:#ffb34710;border:1px solid #ffb34730}
+.sh{font-weight:600;font-size:13px;color:var(--a2)}
+.planinsp input[type=color]{height:44px;padding:3px 5px;cursor:pointer}
+.planinsp input[type=range]{padding:0;accent-color:#ffb347;background:none;border:none;box-shadow:none}
+@media (max-width:820px){
+  #plan{padding:12px}
+  .plan-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan-top .fld:first-child{grid-column:1/-1}
+  .plan-add{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding:2px 12px 4px;scrollbar-width:none}
+  .plan-add::-webkit-scrollbar{display:none}.plan-add .chip,.plan-add>span{flex:none}
+  .plan-main{grid-template-columns:minmax(0,1fr)}
+}
 /* ---------- automazioni luci ---------- */
 .autop{display:flex;align-items:center;gap:20px;padding:20px 24px;margin-bottom:26px;background:linear-gradient(135deg,#ffb34716,#ff5e7e14);border-color:#ffb34740;flex-wrap:wrap}
 .autop div{flex:1;min-width:220px}.autop b{font:600 19px var(--serif)}.autop p{color:var(--mut);font-size:14px}
@@ -879,7 +924,9 @@ function media(a, extra=''){
    NAVIGAZIONE
    ========================================================= */
 const RENDER = { collezione:renderCollection, suggerisci:renderSuggest, playlist:renderPlaylists, cronologia:renderTimeline, classifiche:renderCharts, luci:renderLights, test:renderTest };
-function go(v){
+function go(v,fromPop){
+  if(!RENDER[v]) v='collezione';
+  if(!fromPop && v!==currentView) history.pushState({app:1,view:v},'','#'+v);
   currentView=v;
   document.querySelectorAll('.nav-btn[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));
@@ -967,8 +1014,31 @@ function addPlay(id, el){
 function openModal(html, cls=''){
   const b=$('#mbox'); b.className='mbox '+cls; b.dataset.album=''; b.innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>`+html;
   $('#modal').classList.add('show'); document.body.style.overflow='hidden'; b.scrollTop=0;
+  openLayer('modal');
 }
-function closeModal(){ $('#modal').classList.remove('show'); document.body.style.overflow=''; }
+function hideModal(){ $('#modal').classList.remove('show'); document.body.style.overflow=''; }
+function closeModal(){ hideModal(); dropLayer('modal'); }
+
+/* ---------- tasto indietro: ogni finestra e pagina è un passo nella cronologia ---------- */
+const layers=[]; let ignorePop=0, lastBack=0, backGuard=false;
+function openLayer(n){ if(layers.includes(n)) return; layers.push(n); history.pushState({app:1,view:currentView,layer:n},'',location.hash); }
+function dropLayer(n){ const i=layers.indexOf(n); if(i<0) return; layers.splice(i,1); ignorePop++; history.back(); }
+const HIDE={modal:()=>hideModal(), ambient:()=>hideAmbient(), player:()=>hidePlayer()};
+addEventListener('popstate',e=>{
+  if(ignorePop>0){ ignorePop--; return; }
+  const st=e.state||{};
+  if(layers.length){ HIDE[layers.pop()](); if(st.root) history.pushState({app:1,view:currentView},'',location.hash); return; }
+  if(st.layer){ history.back(); return; }
+  if(st.root){
+    if(currentView!=='collezione'){ go('collezione',true); history.pushState({app:1,view:'collezione'},'','#collezione'); return; }
+    if(Date.now()-lastBack<2500){ history.back(); return; }
+    lastBack=Date.now(); toast('↩️ Premi ancora indietro per uscire');
+    history.pushState({app:1,view:currentView},'',location.hash); return;
+  }
+  const v=st.view||location.hash.slice(1)||'collezione'; if(v!==currentView) go(v,true);
+});
+// Chrome ignora le voci di cronologia create senza un tocco: la "guardia" si aggiunge al primo tocco
+addEventListener('pointerdown',()=>{ if(backGuard) return; backGuard=true; history.pushState({app:1,view:currentView},'',location.hash); },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('#ambient').classList.contains('show')) closeAmbient(); else if($('#player').classList.contains('show')) closePlayer(); else closeModal(); }});
 
 function tracksHTML(a){
@@ -1229,17 +1299,22 @@ function renderLights(){
     <div><b>Dillo a voce</b><p>${hasSR?'Premi il microfono e di\' per esempio: <i>"imposta luci per rock"</i> oppure <i>"luci lounge"</i>.':'Il riconoscimento vocale funziona su Chrome/Edge. Puoi comunque toccare un genere qui sotto.'}</p><p id="heard" style="color:#7ff5de;margin-top:4px"></p></div>
   </div>
   <div class="panel autop"><span style="font-size:34px">⚡</span><div><b>Tutte le scene in un colpo solo</b><p>Inserisci le tue lampade: l'app scrive lo script per Google Home con una frase per ogni genere. Lo incolli una volta sola e hai finito.</p></div><button class="btn btn-pri" onclick="openAutoLights()">Crea le automazioni</button></div>
+  <h2 class="sec">🏠 La tua stanza vista dall'alto</h2>
+  <p style="color:var(--mut);margin:-6px 0 14px">Disegna la stanza d'ascolto: aggiungi luci e mobili, trascinali al loro posto, poi scegli un genere per vedere e regolare la scena.</p>
+  <div class="panel" id="plan"></div>
+  <h2 class="sec">🎨 Atmosfere per genere</h2>
   <div class="lgrid">${gs.map((g,i)=>{ const L=lightsFor(g);
     return `<button class="panel lcard" style="--c1:${L.c[0]};--c2:${L.c[1]};--c3:${L.c[2]};--sp:${L.sp}s;--d:${i}" onclick="openAmbient(${js(g)})">
       <div class="lswatch"><i></i><i></i><i></i>${owned.has(g)?`<span class="own">${(n=>n+(n===1?' disco':' dischi'))(db.albums.filter(a=>a.genre===g).length)}</span>`:''}</div>
       <div class="lb"><b>${esc(g)}</b><p>${esc(L.d)}</p><p>☀ ${L.bri}% · ${({pulse:'pulsante',cycle:'ciclo colori',breathe:'respiro lento',static:'fissa'})[L.fx]}</p><div class="cmd">"Ok Google, ${esc(phraseFor(g))}"</div></div>
     </button>`;}).join('')}</div>`;
+  renderPlan();
 }
 function phraseFor(g){ return 'imposta luci per '+String(g).toLowerCase().replace(/[\/&+]+/g,' ').replace(/\s+/g,' ').trim(); }
 function openAmbient(genre, albumId){
   const L=lightsFor(genre), a=albumId?byId(albumId):null, cmd=`Ok Google, ${phraseFor(genre)}`;
   const am=$('#ambient');
-  am.className='ambient show fx-'+L.fx;
+  am.className='ambient show fx-'+L.fx; openLayer('ambient');
   am.style.cssText=`--c1:${L.c[0]};--c2:${L.c[1]};--c3:${L.c[2]};--sp:${L.sp}s`;
   am.innerHTML=`<i class="ab"></i><i class="ab"></i><i class="ab"></i>
     <button class="amb-close" onclick="closeAmbient()">✕</button>
@@ -1260,7 +1335,8 @@ function openAmbient(genre, albumId){
         </ol></details>
     </div>`;
 }
-function closeAmbient(){ const a=$('#ambient'); a.classList.remove('show'); a.innerHTML=''; }
+function hideAmbient(){ const a=$('#ambient'); a.classList.remove('show'); a.innerHTML=''; }
+function closeAmbient(){ hideAmbient(); dropLayer('ambient'); }
 function copyTxt(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('📋 Comando copiato!')).catch(()=>prompt('Copia il comando:',t)); }
 function listen(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1277,6 +1353,159 @@ function listen(){
   rec.start();
 }
 
+/* ---------- pianta della stanza ---------- */
+const LTYPES={
+  terra:  {l:'Lampada da terra', e:'💡', r:190},
+  plafo:  {l:'Plafoniera',       e:'🔆', r:270},
+  led:    {l:'Striscia LED',     e:'〰️', r:150, len:150},
+  faretto:{l:'Faretto',          e:'🔦', r:120},
+  tavolo: {l:'Lampada da tavolo',e:'🕯️', r:110}
+};
+const FTYPES={
+  tappeto:{l:'Tappeto',e:'🟫',w:200,h:140}, divano:{l:'Divano',e:'🛋️',w:200,h:90}, poltrona:{l:'Poltrona',e:'💺',w:85,h:85},
+  giradischi:{l:'Giradischi',e:'🎶',w:50,h:40}, cassa:{l:'Cassa',e:'🔊',w:30,h:30}, tv:{l:'TV',e:'📺',w:140,h:12},
+  tavolo:{l:'Tavolo',e:'🍽️',w:160,h:90}, libreria:{l:'Libreria',e:'📚',w:120,h:35}
+};
+let planSel=null, planScene=null, planRaf=0;
+function planData(){
+  db.roomPlan=db.roomPlan||{name:((db.lamps||[]).find(l=>l&&l.room)||{}).room||'Soggiorno',w:500,h:400};
+  db.furniture=db.furniture||[]; db.scenes=db.scenes||{}; db.lamps=(db.lamps||[]).filter(Boolean);
+  const R=db.roomPlan; let k=0;
+  db.lamps.forEach(l=>{ if(!l.id) l.id=uid(); if(!l.type) l.type='terra'; if(l.rot==null) l.rot=0;
+    if(l.x==null){ l.x=Math.round(R.w*(.2+.2*(k%4))); l.y=Math.round(R.h*(k<4?.15:.85)); k++; } });
+  return R;
+}
+const planItem=id=>db.lamps.find(x=>x.id===id)||db.furniture.find(x=>x.id===id);
+function sceneState(g,l,i){ const sc=db.scenes[g]; if(sc&&sc[l.id]) return sc[l.id]; const L=lightsFor(g); return {on:true,c:L.c[i%L.c.length],bri:L.bri}; }
+function furnDetail(t,T){
+  if(t==='divano'||t==='poltrona') return `<rect x="${-T.w/2}" y="${-T.h/2}" width="${T.w}" height="${t==='divano'?22:20}" rx="8" class="fu2"/>`;
+  if(t==='giradischi') return `<circle cx="-5" r="15" class="vin"/><circle cx="-5" r="4" fill="#ff5e7e"/><line x1="14" y1="-14" x2="4" y2="8" stroke="#ccc" stroke-width="2"/>`;
+  if(t==='cassa') return `<circle r="9" class="fu2"/>`;
+  if(t==='libreria') return [-1,0,1].map(k=>`<line x1="${k*T.w/4}" x2="${k*T.w/4}" y1="${-T.h/2}" y2="${T.h/2}" class="fu2l"/>`).join('');
+  if(t==='tavolo') return `<circle cx="${-T.w/4}" cy="${-T.h/2-12}" r="10" class="fu2"/><circle cx="${T.w/4}" cy="${-T.h/2-12}" r="10" class="fu2"/><circle cx="${-T.w/4}" cy="${T.h/2+12}" r="10" class="fu2"/><circle cx="${T.w/4}" cy="${T.h/2+12}" r="10" class="fu2"/>`;
+  return '';
+}
+function lampShape(l,col){
+  const T=LTYPES[l.type]||LTYPES.terra;
+  if(l.type==='led') return `<rect x="${-T.len/2}" y="-5" width="${T.len}" height="10" rx="5" fill="${col}"/>`;
+  if(l.type==='plafo') return `<circle r="24" fill="${col}"/><circle r="15" fill="none" stroke="#0006" stroke-width="2"/>`;
+  if(l.type==='faretto') return `<path d="M0 -6 L9 -24 L-9 -24Z" fill="${col}" opacity=".55"/><circle r="11" fill="${col}"/>`;
+  if(l.type==='tavolo') return `<circle r="14" fill="${col}"/><circle r="5" fill="#0005"/>`;
+  return `<circle r="18" fill="${col}"/><circle r="7" fill="#0005"/>`;
+}
+function planSVG(){
+  const R=planData(), night=!!planScene, pad=40;
+  let defs=`<pattern id="pgrid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="${night?'#ffffff07':'#ffffff12'}" stroke-width="1"/></pattern><clipPath id="proom"><rect width="${R.w}" height="${R.h}"/></clipPath>`;
+  let glow='';
+  if(night) db.lamps.forEach((l,i)=>{ const st=sceneState(planScene,l,i); if(!st.on) return;
+    const T=LTYPES[l.type]||LTYPES.terra, f=.45+.55*st.bri/100, op=.3+.65*st.bri/100;
+    defs+=`<radialGradient id="pg-${l.id}"><stop offset="0" stop-color="${st.c}" stop-opacity="${op.toFixed(2)}"/><stop offset=".5" stop-color="${st.c}" stop-opacity="${(op*.4).toFixed(2)}"/><stop offset="1" stop-color="${st.c}" stop-opacity="0"/></radialGradient>`;
+    glow+= l.type==='led'?`<ellipse cx="${l.x}" cy="${l.y}" rx="${((T.len/2+60)*f).toFixed(0)}" ry="${(75*f).toFixed(0)}" transform="rotate(${l.rot} ${l.x} ${l.y})" fill="url(#pg-${l.id})"/>`
+      :`<circle cx="${l.x}" cy="${l.y}" r="${(T.r*f).toFixed(0)}" fill="url(#pg-${l.id})"/>`; });
+  const furn=db.furniture.slice().sort((a,b)=>(b.type==='tappeto')-(a.type==='tappeto')).map(f=>{ const T=FTYPES[f.type]||FTYPES.divano;
+    return `<g class="pi${planSel===f.id?' sel':''}" data-id="${f.id}" transform="translate(${f.x} ${f.y}) rotate(${f.rot||0})"><rect x="${-T.w/2}" y="${-T.h/2}" width="${T.w}" height="${T.h}" rx="${Math.min(12,T.h/3)}" class="fu fu-${f.type}"/>${furnDetail(f.type,T)}<text y="${T.h/2+(f.type==='tavolo'?36:17)}" class="pl-t">${T.l}</text></g>`; }).join('');
+  const lamps=db.lamps.map((l,i)=>{ const st=night?sceneState(planScene,l,i):null, col=st?(st.on?st.c:'#3a3445'):'#ffe7b0', T=LTYPES[l.type]||LTYPES.terra;
+    return `<g class="pi lamp${planSel===l.id?' sel':''}${st&&!st.on?' off':''}" data-id="${l.id}" transform="translate(${l.x} ${l.y}) rotate(${l.type==='led'?l.rot:0})"><circle r="${l.type==='led'?T.len/2+8:34}" class="hit"/>${lampShape(l,col)}</g>
+      <text x="${l.x}" y="${l.y+(l.type==='plafo'?44:38)}" class="pl-t lamp-t">${esc(l.name||T.l)}</text>`; }).join('');
+  const empty=!db.lamps.length&&!db.furniture.length?`<text x="${R.w/2}" y="${R.h/2}" class="pl-t" style="font-size:18px;fill:var(--mut)">Aggiungi luci e mobili con i pulsanti qui sopra</text>`:'';
+  return `<svg id="plansvg" viewBox="${-pad} ${-pad} ${R.w+pad*2} ${R.h+pad*2}" class="${night?'night':''}" role="img" aria-label="Pianta della stanza">
+    <defs>${defs}</defs>
+    <rect width="${R.w}" height="${R.h}" class="floor"/><rect width="${R.w}" height="${R.h}" fill="url(#pgrid)"/>
+    ${furn}<g clip-path="url(#proom)" class="glow">${glow}</g>${lamps}${empty}
+    <rect width="${R.w}" height="${R.h}" class="wall"/>
+    <text x="${R.w/2}" y="-14" class="pl-dim">${(R.w/100).toLocaleString('it-IT')} m</text>
+    <text x="-14" y="${R.h/2}" class="pl-dim" transform="rotate(-90 -14 ${R.h/2})">${(R.h/100).toLocaleString('it-IT')} m</text>
+  </svg>`;
+}
+function renderPlanSVG(){ const b=$('#planbox'); if(b) b.innerHTML=planSVG(); }
+function renderPlan(){
+  const el=$('#plan'); if(!el) return; const R=planData();
+  const owned=new Set(db.albums.map(a=>a.genre)), gs=allGenres().sort((a,b)=>(owned.has(b)-owned.has(a))||a.localeCompare(b));
+  if(planScene&&!gs.includes(planScene)) planScene=null;
+  el.innerHTML=`
+    <div class="plan-top">
+      <div class="fld"><label>Nome stanza</label><input id="pr-name" value="${esc(R.name)}" onchange="planRoom('name',this.value)"></div>
+      <div class="fld"><label>Larghezza (m)</label><input id="pr-w" type="number" inputmode="decimal" step="0.1" min="1.5" max="20" value="${R.w/100}" onchange="planRoom('w',this.value)"></div>
+      <div class="fld"><label>Lunghezza (m)</label><input id="pr-h" type="number" inputmode="decimal" step="0.1" min="1.5" max="20" value="${R.h/100}" onchange="planRoom('h',this.value)"></div>
+    </div>
+    <div class="plan-add"><span>＋ Luci</span>${Object.entries(LTYPES).map(([k,t])=>`<button class="chip" onclick="planAdd('lamp','${k}')">${t.e} ${t.l}</button>`).join('')}</div>
+    <div class="plan-add"><span>＋ Arredi</span>${Object.entries(FTYPES).map(([k,t])=>`<button class="chip" onclick="planAdd('furn','${k}')">${t.e} ${t.l}</button>`).join('')}</div>
+    <div class="plan-add scenes"><span>Scena</span><button class="chip ${!planScene?'on':''}" onclick="planScene=null;planSel=null;renderPlan()">✏️ Disposizione</button>${gs.map(g=>`<button class="chip ${planScene===g?'on':''}" style="--c:${genreColor(g)}" onclick="planScene=${js(g)};renderPlan()"><span class="dot"></span>${esc(g)}${db.scenes[g]?' ✓':''}</button>`).join('')}</div>
+    <div class="plan-main"><div id="planbox" class="planbox"></div><div id="planinsp" class="planinsp"></div></div>
+    ${planScene?`<div class="actions">
+      <button class="btn btn-sec btn-sm" onclick="delete db.scenes[planScene];save();renderPlan();toast('🎨 Colori del genere ripristinati')">🎨 Ripristina i colori del genere</button>
+      <button class="btn btn-sec btn-sm" onclick="openAmbient(planScene)">🖥️ Atmosfera a schermo intero</button>
+      <button class="btn btn-pri btn-sm" onclick="openAutoLights()">⚡ Porta le scene in Google Home</button></div>`:''}`;
+  renderPlanSVG(); renderInspector(); planPointer($('#planbox'));
+}
+function svgPt(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function planPointer(box){
+  let drag=null;
+  box.onpointerdown=e=>{
+    const svg=$('#plansvg'); if(!svg) return; const g=e.target.closest('.pi');
+    if(!g){ if(planSel){ planSel=null; renderPlanSVG(); renderInspector(); } return; }
+    const it=planItem(g.dataset.id); if(!it) return; const p=svgPt(svg,e);
+    planSel=it.id; drag={it,dx:it.x-p.x,dy:it.y-p.y,moved:false};
+    box.setPointerCapture(e.pointerId); renderPlanSVG(); renderInspector(); e.preventDefault();
+  };
+  box.onpointermove=e=>{
+    if(!drag) return; const svg=$('#plansvg'), p=svgPt(svg,e), R=db.roomPlan, it=drag.it;
+    const nx=Math.round(Math.max(0,Math.min(R.w,p.x+drag.dx))/5)*5, ny=Math.round(Math.max(0,Math.min(R.h,p.y+drag.dy))/5)*5;
+    if(nx===it.x&&ny===it.y) return; it.x=nx; it.y=ny; drag.moved=true;
+    if(!planRaf) planRaf=requestAnimationFrame(()=>{ planRaf=0; renderPlanSVG(); });
+  };
+  box.onpointerup=box.onpointercancel=()=>{ if(drag&&drag.moved) save(); drag=null; };
+}
+function renderInspector(){
+  const el=$('#planinsp'); if(!el) return;
+  const l=db.lamps.find(x=>x.id===planSel), f=db.furniture.find(x=>x.id===planSel);
+  if(!l&&!f){ el.innerHTML=`<div class="insp-empty">${planScene?`🎨 Scena <b>${esc(planScene)}</b><br>Tocca una luce per cambiarne colore, intensità o spegnerla.`:`👆 Trascina luci e mobili nella stanza.<br>Tocca un elemento per modificarlo.`}
+    <div class="insp-n">${db.lamps.length} ${db.lamps.length===1?'luce':'luci'} · ${db.furniture.length} ${db.furniture.length===1?'arredo':'arredi'}</div></div>`; return; }
+  if(f){ const T=FTYPES[f.type]; el.innerHTML=`<b>${T.e} ${T.l}</b><div class="actions"><button class="btn btn-sec btn-sm" onclick="planRot('${f.id}')">↻ Ruota</button><button class="btn btn-danger btn-sm" onclick="planDel('${f.id}')">🗑 Elimina</button></div>`; return; }
+  const T=LTYPES[l.type]||LTYPES.terra, i=db.lamps.indexOf(l);
+  let h=`<b>${T.e} ${T.l}</b>
+    <div class="fld"><label>Nome in Google Home</label><input id="pi-name" value="${esc(l.name)}" placeholder="es. Lampada" oninput="planSet('name',this.value)"></div>
+    <div class="fld"><label>Stanza in Google Home</label><input id="pi-room" value="${esc(l.room)}" placeholder="es. Soggiorno" oninput="planSet('room',this.value)"></div>
+    <label class="chk"><input type="checkbox" id="pi-col" ${l.color!==false?'checked':''} onchange="planSet('color',this.checked);renderInspector()"> Lampada a colori</label>`;
+  if(planScene){ const st=sceneState(planScene,l,i);
+    h+=`<div class="scene-box"><div class="sh">🎨 Nella scena «${esc(planScene)}»</div>
+      <label class="chk"><input type="checkbox" id="ps-on" ${st.on?'checked':''} onchange="sceneSet('on',this.checked)"> Accesa</label>
+      ${l.color!==false?`<div class="fld"><label>Colore</label><input type="color" id="ps-c" value="${st.c}" oninput="sceneSet('c',this.value)"></div>`:''}
+      <div class="fld"><label>Luminosità · <span id="ps-bv">${st.bri}%</span></label><input type="range" id="ps-b" min="1" max="100" value="${st.bri}" oninput="sceneSet('bri',+this.value)"></div></div>`; }
+  h+=`<div class="actions">${l.type==='led'?`<button class="btn btn-sec btn-sm" onclick="planRot('${l.id}')">↻ Ruota</button>`:''}<button class="btn btn-danger btn-sm" onclick="planDel('${l.id}')">🗑 Elimina</button></div>`;
+  el.innerHTML=h;
+}
+function planSet(k,v){ const l=db.lamps.find(x=>x.id===planSel); if(!l) return; l[k]=v; save(); renderPlanSVG(); }
+function sceneSet(k,v){
+  const i=db.lamps.findIndex(x=>x.id===planSel); if(i<0||!planScene) return; const l=db.lamps[i];
+  const fresh=!db.scenes[planScene]; db.scenes[planScene]=db.scenes[planScene]||{};
+  if(fresh) db.lamps.forEach((x,j)=>{ db.scenes[planScene][x.id]={...sceneState(planScene,x,j)}; });   // fissa tutta la scena al primo ritocco
+  const st={...sceneState(planScene,l,i)}; st[k]=v; db.scenes[planScene][l.id]=st;
+  if(k==='bri'){ const b=$('#ps-bv'); if(b) b.textContent=v+'%'; }
+  save(); renderPlanSVG();
+  if(fresh){ const chip=[...document.querySelectorAll('.plan-add.scenes .chip.on')][0]; if(chip&&!/✓/.test(chip.textContent)) chip.insertAdjacentText('beforeend',' ✓'); }
+}
+function planRot(id){ const it=planItem(id); it.rot=((it.rot||0)+45)%360; save(); renderPlanSVG(); }
+function planDel(id){
+  db.lamps=db.lamps.filter(x=>x.id!==id); db.furniture=db.furniture.filter(x=>x.id!==id);
+  Object.values(db.scenes).forEach(sc=>delete sc[id]); planSel=null; save(); renderPlanSVG(); renderInspector();
+}
+function planAdd(kind,type){
+  const R=planData(), off=((db.lamps.length+db.furniture.length)%5)*20;
+  const it={id:uid(),type,x:Math.round(R.w/2)+off,y:Math.round(R.h/2)+off,rot:0};
+  if(kind==='lamp'){ const n=db.lamps.filter(l=>l.type===type).length+1; Object.assign(it,{name:`${LTYPES[type].l} ${n}`,room:R.name,color:type!=='faretto'}); db.lamps.push(it);
+    Object.values(db.scenes).forEach(sc=>{ sc[it.id]={on:true,c:'#fff1d6',bri:50}; }); }
+  else db.furniture.push(it);
+  planSel=it.id; save(); renderPlanSVG(); renderInspector(); toast(`${(kind==='lamp'?LTYPES:FTYPES)[type].e} Trascinalo al suo posto`);
+}
+function planRoom(k,v){
+  const R=planData();
+  if(k==='name'){ v=v.trim()||'Soggiorno'; db.lamps.forEach(l=>{ if(!l.room||l.room===R.name) l.room=v; }); R.name=v; renderInspector(); }
+  else { const m=parseFloat(String(v).replace(',','.')); if(!(m>0)) return; R[k]=Math.round(Math.max(1.5,Math.min(20,m))*100);
+    [...db.lamps,...db.furniture].forEach(it=>{ it.x=Math.min(it.x,R.w); it.y=Math.min(it.y,R.h); }); }
+  save(); renderPlanSVG();
+}
+
 /* ---------- generatore di automazioni per Google Home ---------- */
 let autoGenres=null;
 function colorName(hex){
@@ -1291,34 +1520,37 @@ function colorName(hex){
 const yq=s=>'"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
 function buildScript(lamps,genres){
   const dev=l=>`${l.name.trim()} - ${l.room.trim()}`;
-  const block=(label,phrase,colors,bri)=>{
+  const block=(label,phrase,colors,bri,g)=>{
     let b=`  # ${label}\n  - starters:\n      - type: assistant.event.OkGoogle\n        eventData: query\n        is: ${yq(phrase)}\n    actions:\n`;
     lamps.forEach((l,i)=>{
+      const sc=g&&db.scenes&&db.scenes[g]&&db.scenes[g][l.id];   // scena disegnata nella pianta della stanza
+      if(sc&&sc.on===false){ b+=`      - type: device.command.OnOff\n        devices: ${yq(dev(l))}\n        on: false\n`; return; }
       b+=`      - type: device.command.OnOff\n        devices: ${yq(dev(l))}\n        on: true\n`;
-      b+=`      - type: device.command.BrightnessAbsolute\n        devices: ${yq(dev(l))}\n        brightness: ${bri}\n`;
-      if(l.color!==false) b+=`      - type: device.command.ColorAbsolute\n        devices: ${yq(dev(l))}\n        color:\n          name: ${colors[i%colors.length]}\n`;
+      b+=`      - type: device.command.BrightnessAbsolute\n        devices: ${yq(dev(l))}\n        brightness: ${sc?sc.bri:bri}\n`;
+      if(l.color!==false) b+=`      - type: device.command.ColorAbsolute\n        devices: ${yq(dev(l))}\n        color:\n          name: ${sc?(colorName(sc.c)||'warm white'):colors[i%colors.length]}\n`;
     });
     return b+'\n';
   };
   let y=`metadata:\n  name: ${yq('Solco - luci per genere musicale')}\n  description: ${yq('Creato con Solco: di\' "Ok Google, imposta luci per rock" o un altro genere')}\n\nautomations:\n`;
-  genres.forEach(g=>{ const L=lightsFor(g); let c=L.c.map(colorName).filter(Boolean); if(!c.length) c=['warm white']; y+=block(g,phraseFor(g),c,L.bri); });
+  genres.forEach(g=>{ const L=lightsFor(g); let c=L.c.map(colorName).filter(Boolean); if(!c.length) c=['warm white']; y+=block(g,phraseFor(g),c,L.bri,g); });
   y+=block('Luce normale','luci normali',['warm white'],80);
   return y;
 }
 function openAutoLights(){
-  db.lamps=db.lamps&&db.lamps.length?db.lamps:[{name:'',room:'',color:true}];
+  db.lamps=db.lamps&&db.lamps.length?db.lamps:[{name:'',room:'',color:true}]; planData();
   const owned=new Set(db.albums.map(a=>a.genre));
   if(!autoGenres) autoGenres=allGenres().filter(g=>owned.has(g));
   openModal(`<div class="mpad"><h1 class="title" style="font-size:30px">Automazioni <em>luci</em></h1>
     <p class="subtitle">Tre passaggi: lampade, generi, copia e incolla in Google Home.</p>
     <h2 class="sec">1 · Le tue lampade</h2>
+    ${db.scenes&&Object.keys(db.scenes).length?`<p style="color:#7ff5de;font-size:14px">🏠 Le scene che hai disegnato nella pianta (${esc(Object.keys(db.scenes).join(', '))}) vengono usate così come sono.</p>`:''}
     <p style="color:var(--mut);font-size:14px">Scrivi <b style="color:var(--txt)">nome e stanza esattamente come nell'app Google Home</b> (maiuscole e spazi compresi). Togli la spunta «colori» alle lampade che fanno solo luce bianca.</p>
     <div id="lamps">${db.lamps.map((l,i)=>`<div class="lamp">
       <input type="text" id="lamp-n-${i}" placeholder="Nome lampada, es. Lampada" value="${esc(l.name)}" onchange="db.lamps[${i}].name=this.value;save()">
       <input type="text" id="lamp-r-${i}" placeholder="Stanza, es. Soggiorno" value="${esc(l.room)}" onchange="db.lamps[${i}].room=this.value;save()">
       <label><input type="checkbox" id="lamp-c-${i}" ${l.color!==false?'checked':''} onchange="db.lamps[${i}].color=this.checked;save()"> colori</label>
       <button class="ibtn" title="Rimuovi" onclick="lampSync();db.lamps.splice(${i},1);save();openAutoLights()">✕</button></div>`).join('')}</div>
-    <button class="btn btn-sec btn-sm" style="margin-top:12px" onclick="lampSync();db.lamps.push({name:'',room:'',color:true});save();openAutoLights()">＋ Aggiungi lampada</button>
+    <button class="btn btn-sec btn-sm" style="margin-top:12px" onclick="lampSync();db.lamps.push({name:'',room:(db.roomPlan&&db.roomPlan.name)||'',color:true});save();openAutoLights()">＋ Aggiungi lampada</button>
     <h2 class="sec">2 · I generi</h2>
     <div class="moodpick">${allGenres().map(g=>`<button class="chip ${autoGenres.includes(g)?'on':''}" style="--c:${genreColor(g)}" onclick="lampSync();autoGenres=autoGenres.includes(${js(g)})?autoGenres.filter(x=>x!==${js(g)}):[...autoGenres,${js(g)}];openAutoLights()"><span class="dot"></span>${esc(g)}</button>`).join('')}</div>
     <p style="color:var(--dim);font-size:13px;margin-top:8px">Già selezionati i generi della collezione. In più c'è sempre «luci normali» per tornare alla luce bianca.</p>
@@ -1424,13 +1656,17 @@ function addToPlaylist(aid){
 }
 /* ---------- modalità serata ---------- */
 let serata={pid:null,i:0};
-function startSerata(pid){ closeModal(); serata={pid,i:0}; drawSerata(); }
+function startSerata(pid){
+  hideModal(); const i=layers.indexOf('modal');
+  if(i>=0){ layers[i]='player'; history.replaceState({app:1,view:currentView,layer:'player'},'',location.hash); }
+  serata={pid,i:0}; drawSerata();
+}
 function drawSerata(){
   const p=db.playlists.find(x=>x.id===serata.pid), items=p.items.filter(it=>byId(it.albumId));
   if(serata.i>=items.length){ closePlayer(); toast(`🌙 Fine della serata «${p.name}». Che bella musica!`); notesBurst(); return; }
   const it=items[serata.i], a=byId(it.albumId), L=lightsFor(a.genre);
   const first=it.side?parseTracks(a.tracks).find(t=>t.side===it.side):null;
-  const pl=$('#player'); pl.classList.add('show'); pl.style.cssText=`--c1:${L.c[0]};--c2:${L.c[1]}`;
+  const pl=$('#player'); pl.classList.add('show'); openLayer('player'); pl.style.cssText=`--c1:${L.c[0]};--c2:${L.c[1]}`;
   pl.innerHTML=`<i class="ab"></i><i class="ab"></i><button class="amb-close" onclick="closePlayer()">✕</button>
   <div class="pl-in">
     <div>${media(a,'open spin')}</div>
@@ -1449,7 +1685,8 @@ function drawSerata(){
     </div>
   </div>`;
 }
-function closePlayer(){ const p=$('#player'); p.classList.remove('show'); p.innerHTML=''; refresh(); }
+function hidePlayer(){ const p=$('#player'); p.classList.remove('show'); p.innerHTML=''; refresh(); }
+function closePlayer(){ hidePlayer(); dropLayer('player'); }
 
 /* =========================================================
    CRONOLOGIA
@@ -1888,7 +2125,10 @@ async function installApp(){
 }
 
 /* avvio */
-renderCollection();
+{ const initV=location.hash.slice(1);
+  history.replaceState({app:1,root:1,view:'collezione'},'','#collezione');
+  renderCollection();
+  if(RENDER[initV]&&initV!=='collezione') go(initV); }
 setTimeout(autoSync,1500);
 </script>
 </body>
