@@ -45,6 +45,8 @@ button{cursor:pointer;border:none;background:none}
 nav.side{position:sticky;top:0;height:100vh;padding:26px 18px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);background:linear-gradient(180deg,#ffffff06,transparent)}
 .logo{display:flex;align-items:center;gap:12px;padding:4px 10px 26px}
 .logo-disc{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,var(--a1) 0 18%,#111 19% 22%,transparent 23%),repeating-radial-gradient(circle,#141018 0 1.5px,#231c2e 1.5px 3px);box-shadow:0 0 0 2px #ffffff14,0 6px 20px #ff5e7e44;animation:spin 6s linear infinite}
+.logo-img{display:block;width:180px;height:auto;filter:drop-shadow(0 4px 14px #0008);transition:transform .5s var(--ease)}
+.logo-img:hover{transform:scale(1.04) rotate(-1deg)}
 .logo b{font:800 26px/1 var(--serif);letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo small{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
 .nav-btn{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;color:var(--mut);font-weight:500;transition:all .3s var(--ease);position:relative;text-align:left}
@@ -495,6 +497,16 @@ select.sel option{background:var(--bg2)}
 .steps-ol{margin:10px 0 0 20px;color:var(--mut);line-height:1.9}
 .steps-ol b{color:var(--txt)}
 
+/* ---------- automazioni luci ---------- */
+.autop{display:flex;align-items:center;gap:20px;padding:20px 24px;margin-bottom:26px;background:linear-gradient(135deg,#ffb34716,#ff5e7e14);border-color:#ffb34740;flex-wrap:wrap}
+.autop div{flex:1;min-width:220px}.autop b{font:600 19px var(--serif)}.autop p{color:var(--mut);font-size:14px}
+.lamp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:8px}
+.lamp input[type=text]{width:100%;padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);outline:none;font-size:16px}
+.lamp input[type=text]:focus{border-color:#ffb34780}
+.lamp label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}
+.yaml{width:100%;min-height:260px;margin-top:12px;padding:14px;border-radius:14px;background:#07050c;border:1px solid var(--line);color:#bff1ff;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+@media (max-width:820px){.lamp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lamp label{grid-column:1}.lamp .ibtn{justify-self:end}}
+
 /* ---------- misc ---------- */
 .toast{position:fixed;left:50%;bottom:30px;z-index:400;transform:translate(-50%,40px);opacity:0;padding:13px 22px;border-radius:999px;background:#f6f1e7;color:#1a1420;font-weight:600;box-shadow:0 14px 40px #000a;transition:all .45s var(--ease);pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -521,7 +533,7 @@ select.sel option{background:var(--bg2)}
   .nav-btn.active::before{display:none}
   main{padding:20px 16px 110px}
   .mob-head{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-  .mob-head .logo-disc{width:32px;height:32px}
+  .mob-head .logo-img{width:118px}
   .mob-head b{font:800 22px var(--serif);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   main{padding-top:calc(16px + env(safe-area-inset-top))}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -583,7 +595,7 @@ select.sel option{background:var(--bg2)}
 
 <div class="app">
   <nav class="side" id="nav">
-    <div class="logo"><div class="logo-disc"></div><div><b>Solco</b><small>la discoteca di Andrea</small></div></div>
+    <div class="logo"><div><img src="logo.png" alt="Solco" class="logo-img"><small>la discoteca di Andrea</small></div></div>
     <button class="nav-btn active" data-v="collezione"><span class="ni">🗂️</span>Collezione</button>
     <button class="nav-btn" data-v="suggerisci"><span class="ni">🎲</span>Cosa ascolto?</button>
     <button class="nav-btn" data-v="playlist"><span class="ni">🎞️</span>Playlist fisiche</button>
@@ -597,7 +609,7 @@ select.sel option{background:var(--bg2)}
   </nav>
 
   <main>
-    <div class="mob-head"><div class="logo-disc"></div><b>Solco</b><span style="flex:1"></span><button class="btn btn-sec btn-sm install" onclick="installApp()">📲 Installa</button><button class="btn btn-sec btn-sm" style="padding:7px 10px" onclick="openSettings()" title="Impostazioni">⚙️</button></div>
+    <div class="mob-head"><img src="logo.png" alt="Solco" class="logo-img"><span style="flex:1"></span><button class="btn btn-sec btn-sm install" onclick="installApp()">📲 Installa</button><button class="btn btn-sec btn-sm" style="padding:7px 10px" onclick="openSettings()" title="Impostazioni">⚙️</button></div>
     <section class="view active" id="v-collezione"></section>
     <section class="view" id="v-suggerisci"></section>
     <section class="view" id="v-playlist"></section>
@@ -1138,14 +1150,16 @@ function renderLights(){
     <button class="mic" id="mic" onclick="listen()">🎙️</button>
     <div><b>Dillo a voce</b><p>${hasSR?'Premi il microfono e di\' per esempio: <i>"imposta luci per rock"</i> oppure <i>"luci lounge"</i>.':'Il riconoscimento vocale funziona su Chrome/Edge. Puoi comunque toccare un genere qui sotto.'}</p><p id="heard" style="color:#7ff5de;margin-top:4px"></p></div>
   </div>
+  <div class="panel autop"><span style="font-size:34px">⚡</span><div><b>Tutte le scene in un colpo solo</b><p>Inserisci le tue lampade: l'app scrive lo script per Google Home con una frase per ogni genere. Lo incolli una volta sola e hai finito.</p></div><button class="btn btn-pri" onclick="openAutoLights()">Crea le automazioni</button></div>
   <div class="lgrid">${gs.map((g,i)=>{ const L=lightsFor(g);
     return `<button class="panel lcard" style="--c1:${L.c[0]};--c2:${L.c[1]};--c3:${L.c[2]};--sp:${L.sp}s;--d:${i}" onclick="openAmbient(${js(g)})">
-      <div class="lswatch"><i></i><i></i><i></i>${owned.has(g)?`<span class="own">${db.albums.filter(a=>a.genre===g).length} dischi</span>`:''}</div>
-      <div class="lb"><b>${esc(g)}</b><p>${esc(L.d)}</p><p>☀ ${L.bri}% · ${({pulse:'pulsante',cycle:'ciclo colori',breathe:'respiro lento',static:'fissa'})[L.fx]}</p><div class="cmd">"Ok Google, imposta luci per ${esc(g.toLowerCase())}"</div></div>
+      <div class="lswatch"><i></i><i></i><i></i>${owned.has(g)?`<span class="own">${(n=>n+(n===1?' disco':' dischi'))(db.albums.filter(a=>a.genre===g).length)}</span>`:''}</div>
+      <div class="lb"><b>${esc(g)}</b><p>${esc(L.d)}</p><p>☀ ${L.bri}% · ${({pulse:'pulsante',cycle:'ciclo colori',breathe:'respiro lento',static:'fissa'})[L.fx]}</p><div class="cmd">"Ok Google, ${esc(phraseFor(g))}"</div></div>
     </button>`;}).join('')}</div>`;
 }
+function phraseFor(g){ return 'imposta luci per '+String(g).toLowerCase().replace(/[\/&+]+/g,' ').replace(/\s+/g,' ').trim(); }
 function openAmbient(genre, albumId){
-  const L=lightsFor(genre), a=albumId?byId(albumId):null, cmd=`Ok Google, imposta luci per ${genre.toLowerCase()}`;
+  const L=lightsFor(genre), a=albumId?byId(albumId):null, cmd=`Ok Google, ${phraseFor(genre)}`;
   const am=$('#ambient');
   am.className='ambient show fx-'+L.fx;
   am.style.cssText=`--c1:${L.c[0]};--c2:${L.c[1]};--c3:${L.c[2]};--sp:${L.sp}s`;
@@ -1159,11 +1173,12 @@ function openAmbient(genre, albumId){
       <div class="amb-sw">${L.c.map(c=>`<div style="--c:${c}"><i style="background:${c}"></i>${c}</div>`).join('')}<div style="--c:#fff"><i style="background:conic-gradient(#fff ${L.bri*3.6}deg,#0006 0)"></i>${L.bri}%</div></div>
       <div class="amb-cmd">“${esc(cmd)}” <button class="btn btn-pri btn-sm" onclick="copyTxt(${js(cmd)})">Copia</button></div>
       <details class="amb-help"><summary>Come collegarlo alle luci di casa con Google Home</summary>
+        <p style="margin-top:10px">⚡ <b>Più veloce:</b> nella pagina Luci premi «Crea le automazioni» e le fai tutte insieme. Altrimenti, a mano:</p>
         <ol>
           <li>Apri l'app <b>Google Home</b> → <b>Automazioni</b> → <b>＋ Aggiungi</b>.</li>
-          <li>Come avvio scegli <b>"Quando dico all'Assistente Google…"</b> e scrivi: <i>imposta luci per ${esc(genre.toLowerCase())}</i>.</li>
+          <li>Come avvio scegli <b>"Quando dico all'Assistente Google…"</b> e scrivi: <i>${esc(phraseFor(genre))}</i>.</li>
           <li>Come azione: <b>Regola le luci di casa</b> → scegli le lampade, il colore <b>${L.c[0]}</b> e la luminosità <b>${L.bri}%</b> (se hai più lampade puoi usare anche ${L.c[1]} e ${L.c[2]}).</li>
-          <li>Salva: da ora basta dire <i>"Ok Google, imposta luci per ${esc(genre.toLowerCase())}"</i>. ✨</li>
+          <li>Salva: da ora basta dire <i>"Ok Google, ${esc(phraseFor(genre))}"</i>. ✨</li>
         </ol></details>
     </div>`;
 }
@@ -1183,6 +1198,77 @@ function listen(){
   rec.onend=()=>mic.classList.remove('listen');
   rec.start();
 }
+
+/* ---------- generatore di automazioni per Google Home ---------- */
+let autoGenres=null;
+function colorName(hex){
+  const n=parseInt(String(hex).slice(1),16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), v=mx, sat=mx?(mx-mn)/mx:0;
+  if(v<.3) return null;                       // troppo scuro per una lampada
+  if(sat<.3) return 'warm white';
+  let h=0; const d=mx-mn;
+  if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h=(h*60+360)%360;
+  return h<15?'red':h<45?'orange':h<70?'yellow':h<160?'green':h<200?'cyan':h<255?'blue':h<290?'purple':h<330?'magenta':h<345?'pink':'red';
+}
+const yq=s=>'"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+function buildScript(lamps,genres){
+  const dev=l=>`${l.name.trim()} - ${l.room.trim()}`;
+  const block=(label,phrase,colors,bri)=>{
+    let b=`  # ${label}\n  - starters:\n      - type: assistant.event.OkGoogle\n        eventData: query\n        is: ${yq(phrase)}\n    actions:\n`;
+    lamps.forEach((l,i)=>{
+      b+=`      - type: device.command.OnOff\n        devices: ${yq(dev(l))}\n        on: true\n`;
+      b+=`      - type: device.command.BrightnessAbsolute\n        devices: ${yq(dev(l))}\n        brightness: ${bri}\n`;
+      if(l.color!==false) b+=`      - type: device.command.ColorAbsolute\n        devices: ${yq(dev(l))}\n        color:\n          name: ${colors[i%colors.length]}\n`;
+    });
+    return b+'\n';
+  };
+  let y=`metadata:\n  name: ${yq('Solco - luci per genere musicale')}\n  description: ${yq('Creato con Solco: di\' "Ok Google, imposta luci per rock" o un altro genere')}\n\nautomations:\n`;
+  genres.forEach(g=>{ const L=lightsFor(g); let c=L.c.map(colorName).filter(Boolean); if(!c.length) c=['warm white']; y+=block(g,phraseFor(g),c,L.bri); });
+  y+=block('Luce normale','luci normali',['warm white'],80);
+  return y;
+}
+function openAutoLights(){
+  db.lamps=db.lamps&&db.lamps.length?db.lamps:[{name:'',room:'',color:true}];
+  const owned=new Set(db.albums.map(a=>a.genre));
+  if(!autoGenres) autoGenres=allGenres().filter(g=>owned.has(g));
+  openModal(`<div class="mpad"><h1 class="title" style="font-size:30px">Automazioni <em>luci</em></h1>
+    <p class="subtitle">Tre passaggi: lampade, generi, copia e incolla in Google Home.</p>
+    <h2 class="sec">1 · Le tue lampade</h2>
+    <p style="color:var(--mut);font-size:14px">Scrivi <b style="color:var(--txt)">nome e stanza esattamente come nell'app Google Home</b> (maiuscole e spazi compresi). Togli la spunta «colori» alle lampade che fanno solo luce bianca.</p>
+    <div id="lamps">${db.lamps.map((l,i)=>`<div class="lamp">
+      <input type="text" id="lamp-n-${i}" placeholder="Nome lampada, es. Lampada" value="${esc(l.name)}" onchange="db.lamps[${i}].name=this.value;save()">
+      <input type="text" id="lamp-r-${i}" placeholder="Stanza, es. Soggiorno" value="${esc(l.room)}" onchange="db.lamps[${i}].room=this.value;save()">
+      <label><input type="checkbox" id="lamp-c-${i}" ${l.color!==false?'checked':''} onchange="db.lamps[${i}].color=this.checked;save()"> colori</label>
+      <button class="ibtn" title="Rimuovi" onclick="lampSync();db.lamps.splice(${i},1);save();openAutoLights()">✕</button></div>`).join('')}</div>
+    <button class="btn btn-sec btn-sm" style="margin-top:12px" onclick="lampSync();db.lamps.push({name:'',room:'',color:true});save();openAutoLights()">＋ Aggiungi lampada</button>
+    <h2 class="sec">2 · I generi</h2>
+    <div class="moodpick">${allGenres().map(g=>`<button class="chip ${autoGenres.includes(g)?'on':''}" style="--c:${genreColor(g)}" onclick="lampSync();autoGenres=autoGenres.includes(${js(g)})?autoGenres.filter(x=>x!==${js(g)}):[...autoGenres,${js(g)}];openAutoLights()"><span class="dot"></span>${esc(g)}</button>`).join('')}</div>
+    <p style="color:var(--dim);font-size:13px;margin-top:8px">Già selezionati i generi della collezione. In più c'è sempre «luci normali» per tornare alla luce bianca.</p>
+    <h2 class="sec">3 · Copia lo script</h2>
+    <button class="btn btn-pri" onclick="genScript()">⚡ Genera lo script</button>
+    <div id="scriptout"></div>
+  </div>`,'narrow');
+}
+function lampSync(){ (db.lamps||[]).forEach((l,i)=>{ const n=$('#lamp-n-'+i), r=$('#lamp-r-'+i), c=$('#lamp-c-'+i); if(n) l.name=n.value; if(r) l.room=r.value; if(c) l.color=c.checked; }); save(); }
+function genScript(){
+  lampSync();
+  const lamps=db.lamps.filter(l=>l.name.trim()&&l.room.trim()), out=$('#scriptout');
+  if(!lamps.length){ out.innerHTML='<p style="color:#ff8a8a;margin-top:10px">Inserisci almeno una lampada con nome e stanza.</p>'; return; }
+  if(!autoGenres.length){ out.innerHTML='<p style="color:#ff8a8a;margin-top:10px">Scegli almeno un genere.</p>'; return; }
+  const y=buildScript(lamps,autoGenres);
+  out.innerHTML=`<textarea class="yaml" id="yaml" readonly>${esc(y)}</textarea>
+    <div class="actions"><button class="btn btn-pri" onclick="copyScript()">📋 Copia lo script</button></div>
+    <ol class="steps-ol" style="margin-top:16px">
+      <li>Dal <b>computer</b> apri <a href="https://home.google.com/automations" target="_blank" rel="noopener">home.google.com/automations</a> e accedi con l'account Google di casa. Nell'app Google Home l'editor di script c'è solo se hai attivato l'Anteprima pubblica.</li>
+      <li>Premi <b>＋ Aggiungi nuova</b>: si apre l'editor di script.</li>
+      <li>Cancella il testo di esempio e <b>incolla</b> lo script.</li>
+      <li>Premi <b>Convalida</b>. Se segnala un errore su un dispositivo, controlla che nome e stanza siano identici a quelli dell'app Google Home, poi rigenera lo script.</li>
+      <li><b>Salva</b> e assicurati che l'automazione sia attiva. Prova: <i>«Ok Google, ${esc(phraseFor(autoGenres[0]))}»</i> ✨</li>
+    </ol>
+    <p style="color:var(--dim);font-size:13px;margin-top:10px">Se una frase non funziona con la voce, puoi comunque avviare ogni scena dalla pagina Automazioni di Google Home. Alcuni utenti segnalano che con Gemini al posto dell'Assistente i comandi vocali personalizzati a volte non partono.</p>`;
+  notesBurst(out);
+}
+function copyScript(){ const t=$('#yaml'); t.select(); (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('📋 Script copiato!')).catch(()=>{ document.execCommand('copy'); toast('📋 Script copiato!'); }); }
 
 /* =========================================================
    PLAYLIST FISICHE
