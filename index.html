@@ -292,6 +292,32 @@ select.sel option{background:var(--bg2)}
 .pick .sideinfo{margin-top:12px;font-weight:600;color:var(--a2)}
 .pick .actions{justify-content:center}
 
+svg.leaf{width:1.1em;height:1.2em;vertical-align:-.25em;display:inline-block;filter:drop-shadow(0 2px 6px #22c55e55)}
+.result{position:relative;overflow:hidden;isolation:isolate}
+.pickglow{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s var(--ease)}
+.pickglow.on{opacity:1}
+.pickglow i{position:absolute;width:70%;height:80%;border-radius:50%;filter:blur(70px);opacity:.55;animation:lmove var(--sp,10s) ease-in-out infinite}
+.pickglow i:nth-child(1){background:var(--c1);left:-20%;top:-25%}
+.pickglow i:nth-child(2){background:var(--c2);right:-20%;top:15%;animation-delay:calc(var(--sp,10s)/-3)}
+.pickglow i:nth-child(3){background:var(--c3);left:15%;bottom:-35%;animation-delay:calc(var(--sp,10s)/-1.5)}
+.pickglow.fx-pulse i{animation-name:lmove,apulse;animation-duration:var(--sp),1.3s}
+.pickglow.fx-cycle i{animation-name:lmove,ahue;animation-duration:var(--sp),9s;animation-timing-function:ease-in-out,linear}
+.pickglow::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#0e0b1688 0,#0e0b1630 70%)}
+.pick .lightcap{margin-top:10px;font-size:13px;color:#f1e8ff;opacity:.85}
+.egg{position:absolute;top:14px;right:14px;z-index:3;width:46px;height:46px;border-radius:50%;background:#0e0b16aa;backdrop-filter:blur(6px);border:1px solid #4ade8055;font-size:26px;display:grid;place-items:center;animation:wiggle 2.4s ease-in-out infinite;transition:transform .3s}
+.egg:hover{transform:scale(1.15) rotate(-10deg)}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-16deg)}90%{transform:rotate(14deg)}95%{transform:rotate(-8deg)}}
+.strain{width:100%;padding:26px;text-align:center;animation:rise .7s var(--ease)}
+.strain .big{font-size:64px;display:block;animation:bob 3s ease-in-out infinite}
+.strain h3{font:800 32px/1.05 var(--serif);margin-top:6px}
+.strain h3 em{font-style:italic;color:#4ade80}
+.strain .sub{color:var(--mut);margin-top:6px}
+.meter{display:flex;height:16px;border-radius:16px;overflow:hidden;margin:20px auto 6px;max-width:420px;background:#ffffff10}
+.meter i{display:block;height:100%;width:0;transition:width 1.4s var(--ease)}
+.meter .ind{background:linear-gradient(90deg,#7c3aed,#a78bfa)}.meter .sat{background:linear-gradient(90deg,#facc15,#4ade80)}
+.meter-l{display:flex;justify-content:space-between;max-width:420px;margin:0 auto;font-size:13px;font-weight:600}
+.strain .why{margin:18px auto 0;max-width:440px;text-align:left;padding:14px 18px;border-radius:14px;background:#4ade8012;border:1px solid #4ade8035;font-size:14.5px;line-height:1.6}
+.strain .fine{margin-top:12px;font-size:12px;color:var(--dim)}
 /* ---------- lights / ambient ---------- */
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
 .lcard{padding:0;overflow:hidden;cursor:pointer;transition:transform .5s var(--ease),box-shadow .5s;animation:rise .6s var(--ease) both;animation-delay:calc(var(--d)*40ms);text-align:left}
@@ -497,6 +523,9 @@ select.sel option{background:var(--bg2)}
 .steps-ol{margin:10px 0 0 20px;color:var(--mut);line-height:1.9}
 .steps-ol b{color:var(--txt)}
 
+.syncopts{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.syncopts label{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;cursor:pointer}
+.syncopts input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#2ee6c5}
 /* ---------- automazioni luci ---------- */
 .autop{display:flex;align-items:center;gap:20px;padding:20px 24px;margin-bottom:26px;background:linear-gradient(135deg,#ffb34716,#ff5e7e14);border-color:#ffb34740;flex-wrap:wrap}
 .autop div{flex:1;min-width:220px}.autop b{font:600 19px var(--serif)}.autop p{color:var(--mut);font-size:14px}
@@ -643,9 +672,14 @@ const ICONS = {
   altro:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#7c5cff"/><path d="M10 16.5V8l7-1.5v8" stroke="#fff" stroke-width="1.6" fill="none"/><circle cx="8.6" cy="16.6" r="1.8" fill="#fff"/><circle cx="15.6" cy="15" r="1.8" fill="#fff"/></svg>'
 };
 const FORMATS = { vinile:'Vinile', cd:'CD', cassetta:'Cassetta', altro:'Altro' };
+const LEAF = (()=>{ // foglia di cannabis disegnata a mano: 7 foglioline + gambo
+  const leaf=(ang,len,w)=>`<path transform="rotate(${ang} 50 62)" d="M50 62 C${50+w} ${62-len*.35} ${50+w*.8} ${62-len*.8} 50 ${62-len} C${50-w*.8} ${62-len*.8} ${50-w} ${62-len*.35} 50 62Z"/>`;
+  const L=[[-88,26,5.5],[-60,36,7.5],[-30,46,9.5],[0,56,10.5],[30,46,9.5],[60,36,7.5],[88,26,5.5]].map(a=>leaf(...a)).join('');
+  return `<svg class="leaf" viewBox="16 4 68 90" aria-hidden="true"><g fill="#4ade80" stroke="#166534" stroke-width="1.2" stroke-linejoin="round">${L}</g><path d="M50 62 L50 92" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+})();
 const MOODS = {
   energico:   {label:'Energico',   e:'⚡', c:'#ff5e5e', genres:['Rock','Metal','Soul/Funk','Elettronica','Hip Hop','Pop']},
-  rilassato:  {label:'Rilassato',  e:'🌿', c:'#2ee6c5', genres:['Jazz','Lounge','Folk','Reggae','Classica']},
+  rilassato:  {label:'Rilassato',  e:LEAF, c:'#2ee6c5', genres:['Jazz','Lounge','Folk','Reggae','Classica']},
   malinconico:{label:'Malinconico',e:'🌧️', c:'#6c8cff', genres:['Cantautori','Folk','Blues','Classica']},
   festa:      {label:'Festa',      e:'🎉', c:'#ffb347', genres:['Pop','Soul/Funk','Elettronica','Hip Hop','Reggae']},
   concentrato:{label:'Concentrato',e:'🎧', c:'#a78bfa', genres:['Classica','Jazz','Elettronica','Colonna sonora','Lounge']},
@@ -866,11 +900,11 @@ function renderCollection(){
   el.innerHTML = `
   <div class="head">
     <div><h1 class="title">${hello}, <em>Andrea</em></h1><p class="subtitle">La tua discoteca, solco dopo solco. Tocca un disco per aprirlo.</p></div>
-    <button class="btn btn-pri" onclick="openForm()">＋ Aggiungi disco</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${dgToken()?'<button class="btn btn-sec" onclick="openSync()">🔄 Discogs</button>':''}<button class="btn btn-pri" onclick="openForm()">＋ Aggiungi disco</button></div>
   </div>
   <div class="stats">
     <div class="panel stat" style="--c:#ff5e7e;--d:0"><div class="k">Dischi</div><div class="v" data-count="${tot}">0</div><span class="ic">💿</span></div>
-    <div class="panel stat" style="--c:#ffb347;--d:1"><div class="k">Valore stimato</div><div class="v" data-count="${val}" data-fmt="eur">0</div><span class="ic">💰</span></div>
+    <div class="panel stat" style="--c:#ffb347;--d:1"><div class="k">Valore stimato</div><div class="v" data-count="${val}" data-fmt="eur">0</div>${db.dgValue&&db.dgValue.median?`<div style="font-size:12px;color:var(--mut)">Discogs: ${esc(db.dgValue.median)} (mediano)</div>`:''}<span class="ic">💰</span></div>
     <div class="panel stat" style="--c:#2ee6c5;--d:2"><div class="k">Ascolti totali</div><div class="v" data-count="${plays}">0</div><span class="ic">🎧</span></div>
     <div class="panel stat" style="--c:#a78bfa;--d:3"><div class="k">Generi</div><div class="v" data-count="${gset.size}">0</div><span class="ic">🎨</span></div>
   </div>
@@ -931,14 +965,15 @@ function addPlay(id, el){
    MODAL
    ========================================================= */
 function openModal(html, cls=''){
-  const b=$('#mbox'); b.className='mbox '+cls; b.innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>`+html;
+  const b=$('#mbox'); b.className='mbox '+cls; b.dataset.album=''; b.innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>`+html;
   $('#modal').classList.add('show'); document.body.style.overflow='hidden'; b.scrollTop=0;
 }
 function closeModal(){ $('#modal').classList.remove('show'); document.body.style.overflow=''; }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('#ambient').classList.contains('show')) closeAmbient(); else if($('#player').classList.contains('show')) closePlayer(); else closeModal(); }});
 
 function tracksHTML(a){
-  const ts=parseTracks(a.tracks); if(!ts.length) return '<p style="color:var(--dim)">Nessuna tracklist inserita.</p>';
+  const ts=parseTracks(a.tracks);
+  if(!ts.length) return a.discogsId&&dgToken()?'<div class="dgload"><i></i><i></i><i></i>Scarico la tracklist da Discogs…</div>':'<p style="color:var(--dim)">Nessuna tracklist inserita.</p>';
   let cur=null, out='';
   ts.forEach(t=>{
     if(t.side!==cur){ cur=t.side; if(t.side) out+=`<div class="side-h">Lato ${esc(t.side)}</div>`; }
@@ -973,7 +1008,7 @@ function openDetail(id){
         <div><small>Condizioni</small><b>${esc(a.condition)||'—'}</b></div>
       </div>
       ${a.label?`<div style="color:var(--mut);font-size:14px">Etichetta: <b style="color:var(--txt)">${esc(a.label)}</b></div>`:''}
-      ${a.priceText||a.discogsUrl?`<div class="dginfo">📈 Discogs${a.priceAt?' · '+new Date(a.priceAt).toLocaleDateString('it-IT'):''}${a.priceText?': '+esc(a.priceText):''}${a.discogsUrl?` · <a href="${esc(a.discogsUrl)}" target="_blank" rel="noopener">apri su Discogs ↗</a>`:''}</div>`:''}
+      ${a.priceText||a.discogsUrl?`<div class="dginfo">📈 Discogs${a.priceAt?' · '+new Date(a.priceAt).toLocaleDateString('it-IT'):''}${a.priceText?': '+esc(a.priceText):''}${a.discogsUrl?` · <a href="${esc(a.discogsUrl)}" target="_blank" rel="noopener">apri su Discogs ↗</a>`:''}${a.discogsInstanceId?' · <span style="color:#7ff5de">✓ nella tua collezione Discogs</span>':''}</div>`:''}
       ${a.comment?`<div class="quote">${esc(a.comment)}</div>`:''}
       <div class="tracks">${tracksHTML(a)}</div>
       ${inPl.length?`<div style="margin-top:16px;color:var(--mut);font-size:13.5px">Nelle playlist: ${inPl.map(p=>`<b style="color:var(--txt)">${esc(p.emoji)} ${esc(p.name)}</b>`).join(', ')}</div>`:''}
@@ -981,11 +1016,14 @@ function openDetail(id){
         <button class="btn btn-sec btn-sm" onclick="openAmbient(${js(a.genre)},'${a.id}')">💡 Luci per questo disco</button>
         <button class="btn btn-sec btn-sm" onclick="addToPlaylist('${a.id}')">🎞️ Aggiungi a playlist</button>
         ${a.discogsId&&dgToken()?`<button class="btn btn-sec btn-sm" onclick="refreshPrice('${a.id}',this)">🔄 Aggiorna prezzo</button>`:''}
+        ${a.discogsId&&!a.discogsInstanceId&&dgToken()?`<button class="btn btn-sec btn-sm" onclick="dgAddOne('${a.id}',this)">➕ Aggiungi alla mia collezione Discogs</button>`:''}
         <button class="btn btn-sec btn-sm" onclick="openForm('${a.id}')">✏️ Modifica</button>
         <button class="btn btn-danger btn-sm" onclick="delAlbum('${a.id}')">🗑 Elimina</button>
       </div>
     </div>
   </div>`, 'fm-'+(a.format||'altro'));
+  $('#mbox').dataset.album=id;
+  if(a.discogsId&&!parseTracks(a.tracks).length&&dgToken()) dgFillTracks(id);
 }
 function delAlbum(id){
   const a=byId(id); if(!confirm(`Eliminare «${a.title}» dalla collezione?`)) return;
@@ -1095,7 +1133,7 @@ function renderSuggest(){
         <div class="moods">${Object.entries(MOODS).map(([k,m])=>`<button class="mood ${selMoods.includes(k)?'on':''}" style="--c:${m.c}" onclick="toggleMood('${k}')"><span class="e">${m.e}</span>${m.label}</button>`).join('')}</div>`}
       <button class="spinbtn" id="spinbtn" onclick="spinSuggest()"><span>Proponimi un disco</span></button>
     </div>
-    <div class="panel result" id="sugg-result"><div class="empty"><span class="big">🎲</span>Premi il disco per ricevere un suggerimento</div></div>
+    <div class="panel result" id="sugg-result"><div class="pickglow" id="pickglow"><i></i><i></i><i></i></div><div id="sugg-body" style="width:100%"><div class="empty"><span class="big">🎲</span>Premi il disco per ricevere un suggerimento</div></div></div>
   </div>`;
 }
 function toggleMood(k){ selMoods = selMoods.includes(k)?selMoods.filter(x=>x!==k):[...selMoods,k]; renderSuggest(); }
@@ -1115,16 +1153,19 @@ function spinSuggest(){
   for(const p of pool){ r-=p.s*p.s; if(r<=0){ pick=p; break; } }
   lastSuggested=pick.a.id;
   const btn=$('#spinbtn'); btn.classList.add('go');
-  const box=$('#sugg-result'); box.innerHTML='<div class="shuffle" id="shf"></div>';
+  const box=$('#sugg-body'); $('#pickglow').classList.remove('on'); box.innerHTML='<div class="shuffle" id="shf" style="margin:auto"></div>';
   let i=0, delay=55;
   const step=()=>{ $('#shf').innerHTML=cov(rnd(db.albums)); i++;
-    if(i<16){ delay*=1.14; setTimeout(step,delay); } else { btn.classList.remove('go'); showPick(pick, suggMode==='ora'?timeSlot().label:null); } };
+    if(i<16){ delay*=1.14; setTimeout(step,delay); } else { btn.classList.remove('go'); showPick(pick, suggMode==='ora'?timeSlot().label:null, moods); } };
   step();
 }
-function showPick({a,why},slot){
+function showPick({a,why},slot,moods=[]){
   const sides=sidesOf(a), side=sides.length?rnd(sides):null;
   const first=side?parseTracks(a.tracks).find(t=>t.side===side):parseTracks(a.tracks)[0];
-  $('#sugg-result').innerHTML=`<div class="pick">
+  const L=lightsFor(a.genre), g=$('#pickglow');
+  if(g){ g.style.cssText=`--c1:${L.c[0]};--c2:${L.c[1]};--c3:${L.c[2]};--sp:${L.sp}s`; g.className='pickglow on fx-'+L.fx; }
+  const egg=suggMode==='mood'&&selMoods.includes('rilassato');
+  $('#sugg-body').innerHTML=`${egg?`<button class="egg" title="Psst…" onclick="strainEgg('${a.id}')">${LEAF}</button>`:''}<div class="pick">
     ${media(a,'open spin')}
     <h3>${esc(a.title)}</h3><div class="ar">${esc(a.artist)} · ${a.year||''}</div>
     <div class="why">✨ ${slot?`È ${slot.toLowerCase()}. `:''}${esc(why||'Una scelta a sorpresa dalla tua collezione')}${a.plays<5?' — e lo ascolti poco!':'.'}</div>
@@ -1134,7 +1175,44 @@ function showPick({a,why},slot){
       <button class="btn btn-sec" onclick="spinSuggest()">↻ Un altro</button>
       <button class="btn btn-sec" onclick="openAmbient(${js(a.genre)},'${a.id}')">💡 Luci</button>
       <button class="btn btn-ghost" onclick="openDetail('${a.id}')">Dettagli</button>
-    </div></div>`;
+    </div>
+    <div class="lightcap">💡 Sfondo con le luci «${esc(a.genre)}»: ${esc(L.d)}</div></div>`;
+}
+
+/* ---------- easter egg: indica o sativa? ---------- */
+const STRAIN_G={Jazz:-2,Blues:-2,Lounge:-3,Reggae:-3,Folk:-2,Classica:-2,Cantautori:-1,'Colonna sonora':-1,
+  Rock:2,Pop:2,'Soul/Funk':3,'Hip Hop':1,Metal:3,Elettronica:1};
+const STRAIN_M={rilassato:-2,malinconico:-2,romantico:-1,energico:2,festa:3,concentrato:1};
+const W_IND=/(moon|luna|night|notte|dream|sogn|sleep|dorm|slow|blue|rain|piogg|ocean|mare|sea|cloud|nuvol|soft|quiet|lullab|eclipse|shine|breathe|respir|lounge|calm|smoke|fumo|home|casa|velvet|lazy)/i;
+const W_SAT=/(dance|danc|ball|party|festa|fire|fuoco|run|corr|jump|get|beat|funk|high|sky|cielo|sun|sole|fly|vol|light|luce|wake|sveglia|rock|go|move|energ|power|thriller|lucky|money|time|start)/i;
+function strainEgg(id){
+  const a=byId(id), ts=parseTracks(a.tracks);
+  let sc=(STRAIN_G[a.genre]||0); (a.moods||[]).forEach(m=>sc+=STRAIN_M[m]||0);
+  let best=null, bestV=0;
+  ts.forEach(t=>{ const v=(W_SAT.test(t.title)?1:0)-(W_IND.test(t.title)?1:0); sc+=v*.7; if(Math.abs(v)>Math.abs(bestV)||(!best&&v)){ best=t; bestV=v; } });
+  if(a.year&&a.year<1980) sc-=.5;                               // i classici vanno gustati con calma
+  const sat=Math.max(8,Math.min(92,Math.round(50+sc*9))), ind=100-sat;
+  const kind=sat>=60?'sativa':ind>=60?'indica':'ibrida';
+  const T={indica:{e:'🛋️',t:'Ci vuole un’<em>indica</em>',s:'Divano, coperta e volume giusto: rilassamento profondo, corpo leggero.'},
+           sativa:{e:'🚀',t:'Questo è da <em>sativa</em>',s:'Testa che vola, piedi che tengono il tempo: energia creativa e sorrisi.'},
+           ibrida:{e:'⚖️',t:'Perfetto con un’<em>ibrida</em>',s:'Metà relax, metà viaggio: il disco si muove tra calma e ritmo.'}}[kind];
+  const trk=best||ts[0];
+  const bodyEl=$('#sugg-body'); notesBurst($('.egg'));
+  bodyEl.innerHTML=`<div class="strain">
+    <span class="big">${T.e}</span>
+    <div style="color:#4ade80;letter-spacing:.16em;font-size:12px;font-weight:700">${LEAF} EASTER EGG</div>
+    <h3>${T.t}</h3><div class="sub">per «${esc(a.title)}» di ${esc(a.artist)}</div>
+    <div class="meter"><i class="ind" data-w="${ind}"></i><i class="sat" data-w="${sat}"></i></div>
+    <div class="meter-l"><span style="color:#c4b5fd">Indica ${ind}%</span><span style="color:#86efac">Sativa ${sat}%</span></div>
+    <div class="why">🎧 ${esc(T.s)}<br>
+      🎼 Il ${esc(a.genre.toLowerCase())}${(a.moods||[]).length?` e il mood «${esc((a.moods||[]).map(m=>MOODS[m]?MOODS[m].label.toLowerCase():m).join(', '))}»`:''} spingono verso ${kind==='ibrida'?'un equilibrio':'la '+kind}.
+      ${trk?`<br>🎯 Momento clou: ${esc(trackWhere(trk))} «${esc(trk.title)}»${bestV<0?' — puro relax':bestV>0?' — qui si decolla':''}.`:''}</div>
+    <div class="actions" style="justify-content:center">
+      <button class="btn btn-pri" onclick="addPlay('${a.id}',this)">▶ Lo ascolto! (+1)</button>
+      <button class="btn btn-sec" onclick="spinSuggest()">↻ Un altro disco</button>
+    </div>
+    <div class="fine">Solo per gioco, per adulti e dove è legale 😉</div></div>`;
+  growBars(bodyEl);
 }
 
 /* =========================================================
@@ -1503,7 +1581,7 @@ function openSettings(){
       <li>Copia il codice e incollalo qui sotto</li></ol>
     <div class="dgrow" style="margin-top:14px"><input id="dgtok" type="password" autocomplete="off" placeholder="Il tuo token Discogs" value="${esc(t)}"><button class="btn btn-pri btn-sm" onclick="saveToken()">Salva e verifica</button></div>
     <div id="dgstat" class="hint" style="margin-top:8px;color:var(--mut);font-size:13px">${t?'✓ Token salvato su questo dispositivo.':'Il token resta solo su questo dispositivo e non finisce nei backup.'}</div>
-    ${t?`<div class="actions"><button class="btn btn-sec" onclick="dgAutoAll()">✨ Completa tutta la collezione da Discogs</button></div>
+    ${t?`<div class="actions"><button class="btn btn-pri" onclick="openSync()">🔄 Sincronizza con la mia collezione Discogs</button><button class="btn btn-sec" onclick="dgAutoAll()">✨ Completa tutta la collezione da Discogs</button></div>
       <div style="color:var(--dim);font-size:13px;margin-top:6px">Collega ogni disco alla sua scheda Discogs, scarica le copertine mancanti e aggiorna i prezzi. Ci vogliono circa 3 secondi a disco.</div>
       <div id="dgprog" style="margin-top:8px;color:#7ff5de;font-size:14px"></div>`:''}
     <h2 class="sec">💾 Backup</h2>
@@ -1533,13 +1611,14 @@ const DG_KEY='solco.discogs.token';
 function dgToken(){ try{ return localStorage.getItem(DG_KEY)||''; }catch(e){ return ''; } }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let dgLastCall=0, dgLast=[], formDiscogs=null, dgBusy=false;
-async function dg(path, params={}){
+async function dg(path, params={}, method='GET'){
   const t=dgToken(); if(!t) throw new Error('token');
   const wait=dgLastCall+1100-Date.now(); if(wait>0) await sleep(wait);   // max ~55 richieste/minuto
   dgLastCall=Date.now();
   const u=new URL('https://api.discogs.com'+path);
   Object.entries(params).forEach(([k,v])=>{ if(v!==undefined&&v!==null&&v!=='') u.searchParams.set(k,v); });
   u.searchParams.set('token',t);
+  if(method!=='GET'){ try{ await fetch(u,{method,mode:'no-cors'}); return {sent:true}; }catch(e){ throw new Error('net'); } } // Discogs non espone l'esito via CORS: si verifica rileggendo la collezione
   let r; try{ r=await fetch(u); }catch(e){ throw new Error('net'); }
   if(r.status===401||r.status===403) throw new Error('auth');
   if(r.status===429) throw new Error('rate');
@@ -1668,6 +1747,123 @@ async function dgAutoAll(){
   toast('✨ Collezione aggiornata da Discogs');
 }
 
+/* ---------- sincronizzazione con la collezione Discogs ---------- */
+let dgUser=null; const dgTrackLoading=new Set();
+const DG_COND_REV=Object.assign({'Fair (F)':'Discreto','Poor (P)':'Discreto'},Object.fromEntries(Object.entries(DG_COND).map(([k,v])=>[v,k])));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(\d+\)/g,'').replace(/^the\s+/,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim();
+const cleanName=s=>String(s||'').replace(/\s\(\d+\)$/,'');
+const goodImg=u=>/^https:/.test(u||'')&&!/spacer/.test(u);
+async function dgMe(){ if(!dgUser){ const me=await dg('/oauth/identity'); dgUser=me.username; } return dgUser; }
+function seedIds(){ const keys=new Set(seedData().albums.map(x=>norm(x.artist)+'|'+norm(x.title)));
+  return new Set(db.albums.filter(a=>!a.discogsInstanceId&&!a.fromDiscogs&&keys.has(norm(a.artist)+'|'+norm(a.title))).map(a=>a.id)); }
+async function dgReadCollection(user,onProg){
+  const items=[]; let page=1, pages=1;
+  do{ onProg(`Leggo la tua collezione Discogs… pagina ${page}${pages>1?' di '+pages:''}`);
+    const r=await dg(`/users/${encodeURIComponent(user)}/collection/folders/0/releases`,{per_page:100,page,sort:'added',sort_order:'desc'});
+    items.push(...(r.releases||[])); pages=(r.pagination&&r.pagination.pages)||1; page++;
+  }while(page<=pages);
+  return items;
+}
+function dgMerge(items,condField){
+  const byDg=new Map(db.albums.filter(a=>a.discogsId).map(a=>[String(a.discogsId),a]));
+  const byKey=new Map(db.albums.filter(a=>!a.discogsInstanceId).map(a=>[norm(a.artist)+'|'+norm(a.title)+'|'+a.format,a]));
+  let added=0, linked=0; const seen=new Set(), used=new Set();
+  for(const it of items){
+    const b=it.basic_information||{}, id=String(it.id||b.id), artist=dgArtist(b.artists), title=b.title||'', format=mapFormat(b.formats);
+    const condRaw=condField?((it.notes||[]).find(n=>n.field_id===condField)||{}).value:'', cond=DG_COND_REV[condRaw]||'';
+    let a=byDg.get(id); if(a&&used.has(a.id)) a=null;                       // seconda copia dello stesso disco
+    if(!a){ const k=byKey.get(norm(artist)+'|'+norm(title)+'|'+format); if(k&&!used.has(k.id)) a=k; }
+    if(a){
+      if(!a.discogsInstanceId) linked++;
+      Object.assign(a,{discogsId:+id,discogsInstanceId:it.instance_id,discogsUrl:a.discogsUrl||'https://www.discogs.com/release/'+id}); delete a.discogsRemoved;
+      if(!a.cover&&goodImg(b.cover_image)) a.cover=b.cover_image;
+      if(!a.year&&b.year) a.year=b.year;
+      if(!a.label&&b.labels&&b.labels[0]) a.label=cleanName(b.labels[0].name);
+      if(cond) a.condition=cond;
+    } else {
+      a={id:uid(),title,artist,year:b.year||'',genre:mapGenre(b.genres,b.styles),format,value:0,plays:0,moods:[],comment:'',tracks:'',
+        cover:goodImg(b.cover_image)?b.cover_image:'',label:b.labels&&b.labels[0]?cleanName(b.labels[0].name):'',condition:cond,lastPlayed:null,
+        addedAt:Date.parse(it.date_added)||Date.now(),discogsId:+id,discogsInstanceId:it.instance_id,discogsUrl:'https://www.discogs.com/release/'+id,fromDiscogs:true};
+      db.albums.push(a); added++;
+    }
+    used.add(a.id); seen.add(it.instance_id);
+  }
+  let gone=0;
+  db.albums.forEach(a=>{ if(a.discogsInstanceId&&!seen.has(a.discogsInstanceId)){ a.discogsInstanceId=null; a.discogsRemoved=true; gone++; } });
+  return {added,linked,gone};
+}
+async function dgSync(o={},onProg=()=>{}){
+  const user=await dgMe(), U=encodeURIComponent(user);
+  let condField=null;
+  try{ const f=await dg(`/users/${U}/collection/fields`); const m=(f.fields||[]).find(x=>/media condition/i.test(x.name)); condField=m&&m.id; }
+  catch(e){ if(['auth','rate','net'].includes(e.message)) throw e; }
+  let items=await dgReadCollection(user,onProg);
+  const res=dgMerge(items,condField); res.total=items.length; res.pushed=0; res.pushFailed=0; res.removed=0;
+  if(o.push){
+    const todo=db.albums.filter(a=>a.discogsId&&!a.discogsInstanceId&&!a.discogsRemoved);
+    for(const [i,a] of todo.entries()){ onProg(`Aggiungo a Discogs (${i+1} di ${todo.length}): ${a.title}`); await dg(`/users/${U}/collection/folders/1/releases/${a.discogsId}`,{},'POST'); }
+    if(todo.length){
+      items=await dgReadCollection(user,onProg); const before=new Set(todo.map(a=>a.id));
+      dgMerge(items,condField); res.total=items.length;
+      res.pushed=todo.filter(a=>a.discogsInstanceId).length; res.pushFailed=before.size-res.pushed;
+    }
+  }
+  if(o.removeSeeds){ const drop=seedIds(); db.albums=db.albums.filter(a=>!drop.has(a.id)); db.playlists.forEach(p=>p.items=p.items.filter(i=>!drop.has(i.albumId))); res.removed=drop.size; }
+  try{ const v=await dg(`/users/${U}/collection/value`); if(v&&v.median) db.dgValue={minimum:v.minimum,median:v.median,maximum:v.maximum,at:Date.now()}; }catch(e){}
+  db.dgSync={...(db.dgSync||{}),last:Date.now()}; save();
+  return res;
+}
+function openSync(){
+  const seeds=seedIds().size, auto=!(db.dgSync&&db.dgSync.auto===false);
+  openModal(`<div class="mpad"><h1 class="title" style="font-size:30px">Sincronizza con <em>Discogs</em></h1>
+    <p class="subtitle">Porta in Solco i dischi della tua collezione Discogs, con copertina, anno, etichetta e condizioni. Ascolti, commenti, mood e playlist restano quelli di Solco.</p>
+    <div class="syncopts">
+      <label><input type="checkbox" id="so-push"> <span>Aggiungi anche alla collezione Discogs i dischi di Solco già collegati a Discogs che lì non ci sono</span></label>
+      ${seeds?`<label><input type="checkbox" id="so-seed" checked> <span>Togli i ${seeds} dischi di esempio (quelli che non hai nella collezione Discogs)</span></label>`:''}
+      <label><input type="checkbox" id="so-auto" ${auto?'checked':''}> <span>Sincronizza in automatico quando apri l'app (al massimo ogni 3 ore)</span></label>
+    </div>
+    <div class="actions"><button class="btn btn-pri" id="so-go" onclick="runSync()">🔄 Sincronizza ora</button></div>
+    <div id="so-out" style="margin-top:14px"></div>
+    ${db.dgSync&&db.dgSync.last?`<p style="color:var(--dim);font-size:13px;margin-top:14px">Ultima sincronizzazione: ${new Date(db.dgSync.last).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})}</p>`:''}
+    <p style="color:var(--dim);font-size:13px;margin-top:8px">Se togli un disco da Solco, su Discogs resta: la sincronizzazione non cancella mai niente dal tuo account.</p>
+  </div>`,'narrow');
+}
+async function runSync(){
+  const o={push:$('#so-push').checked, removeSeeds:!!($('#so-seed')&&$('#so-seed').checked)};
+  db.dgSync={...(db.dgSync||{}),auto:$('#so-auto').checked}; save();
+  const btn=$('#so-go'), say=h=>{ const x=$('#so-out'); if(x) x.innerHTML=h; }; btn.disabled=true;
+  try{
+    const r=await dgSync(o,t=>say(`<div class="dgload"><i></i><i></i><i></i>${esc(t)}</div>`));
+    refresh(); notesBurst(btn);
+    say(`<div class="dgok">✓ Fatto! La tua collezione Discogs ha <b>${r.total}</b> ${r.total===1?'disco':'dischi'}.<br>
+      ➕ ${r.added} ${r.added===1?'nuovo':'nuovi'} in Solco · 🔗 ${r.linked} già presenti e collegati${o.push?` · ⬆️ ${r.pushed} aggiunti a Discogs`:''}${r.removed?` · 🧹 ${r.removed} esempi tolti`:''}
+      ${r.pushFailed?`<br>⚠️ ${r.pushFailed} dischi non sono stati aggiunti a Discogs: riprova più tardi.`:''}
+      ${r.gone?`<br>ℹ️ ${r.gone} dischi non sono più nella tua collezione Discogs: in Solco li ho lasciati.`:''}
+      ${db.dgValue?`<br>💰 Valore della collezione secondo Discogs: da ${esc(db.dgValue.minimum)} a ${esc(db.dgValue.maximum)} (mediano ${esc(db.dgValue.median)})`:''}</div>
+      ${r.added?`<p style="color:var(--mut);font-size:14px;margin-top:10px">Le tracklist si scaricano da sole quando apri un disco. Per il prezzo di ogni disco usa «✨ Completa tutta la collezione da Discogs» nelle impostazioni.</p>`:''}`);
+  }catch(e){ say(`<div class="hint">⚠️ ${dgErr(e)}</div>`); }
+  if(btn) btn.disabled=false;
+}
+async function autoSync(){
+  if(!dgToken()||!db.dgSync||!db.dgSync.last||db.dgSync.auto===false) return;
+  if(Date.now()-db.dgSync.last<3*3600e3) return;
+  try{ const r=await dgSync({}); refresh(); if(r.added) toast(`🔄 ${r.added} ${r.added===1?'nuovo disco':'nuovi dischi'} da Discogs`); }catch(e){}
+}
+async function dgFillTracks(id){
+  const a=byId(id); if(!a||dgTrackLoading.has(id)) return; dgTrackLoading.add(id);
+  try{ const rel=await dg('/releases/'+a.discogsId); const t=tracksFromDiscogs(rel.tracklist);
+    if(t){ a.tracks=t; if(a.fromDiscogs&&rel.genres) a.genre=mapGenre(rel.genres,rel.styles,rel.country); save();
+      if($('#modal').classList.contains('show')&&$('#mbox').dataset.album===id) openDetail(id); } }
+  catch(e){} finally{ dgTrackLoading.delete(id); }
+}
+async function dgAddOne(id,btn){
+  const a=byId(id); btn.disabled=true; btn.textContent='⏳ Aggiungo…';
+  try{ const user=await dgMe(); await dg(`/users/${encodeURIComponent(user)}/collection/folders/1/releases/${a.discogsId}`,{},'POST');
+    const items=await dgReadCollection(user,()=>{}); dgMerge(items,null); save();
+    toast(a.discogsInstanceId?'✓ Aggiunto alla tua collezione Discogs':'⚠️ Discogs non l\'ha aggiunto, riprova più tardi'); openDetail(id); refresh(); }
+  catch(e){ toast('⚠️ '+dgErr(e)); btn.disabled=false; btn.textContent='➕ Aggiungi alla mia collezione Discogs'; }
+}
+
 /* =========================================================
    APP INSTALLABILE (PWA)
    ========================================================= */
@@ -1693,6 +1889,7 @@ async function installApp(){
 
 /* avvio */
 renderCollection();
+setTimeout(autoSync,1500);
 </script>
 </body>
 </html>
